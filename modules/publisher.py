@@ -2,7 +2,7 @@ import asyncio
 import json
 import time
 from hashlib import sha256
-from nostr_sdk import Event
+from nostr_sdk import Event, Keys
 from . import banner, blossom, github, html, nostr_1, nostr_30023, relays, state
 from .paths import BASE, WEB, save
 from .keys import identity
@@ -17,7 +17,24 @@ def start(p, update=False, dry=False):
     print("Markdown validado")
     if dry:
         root = BASE / "state/preview"
-        html.build(root, text, a, banner.generate(a))
+        png = banner.generate(a)
+        html.build(root, text, a, png)
+        keys = Keys.generate()
+        now = int(time.time())
+        info = dict(created_at=now, published_at=now,
+                    image=f"https://blossom.invalid/{sha256(png).hexdigest()}.png")
+        events = [nostr_30023.sign(keys, a, info)]
+        if not update:
+            events.append(nostr_1.sign(keys, a, info))
+        if not all(event.verify() for event in events):
+            raise RuntimeError("Falló la firma de prueba.")
+        preview = root / "nostr" / (s + ".json")
+        save(preview, json.dumps([json.loads(e.as_json()) for e in events],
+                                 indent=2, ensure_ascii=False))
+        print("Firmas verificadas con identidad temporal. URL de prueba y naddr simulada.")
+        print("Eventos locales:", preview)
+        if not update:
+            print("Anuncio Kind 1:", events[1].content(), sep="\n")
         print("Simulación local:", root / f"docs/articles/{s}/index.html")
         return
     keys = identity()

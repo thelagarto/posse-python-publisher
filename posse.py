@@ -11,7 +11,7 @@ if __name__ == "__main__" and Path(sys.prefix) != venv and (venv / "bin/python")
 import argparse
 import shutil
 import subprocess
-from modules import article, editor, github, publisher, state, relays, blossom
+from modules import article, editor, github, publisher, state, relays, blossom, stats
 from modules.paths import BASE, WEB, KEY, GH, PROXY, save
 from modules.keys import identity
 
@@ -33,7 +33,7 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description="POSSE · Publicador personal", add_help=False)
     parser.add_argument("-h", "--help", action="help", help="Mostrar esta ayuda")
-    parser.add_argument("accion", choices="new drafts edit publish update resume doctor check-key".split(),
+    parser.add_argument("accion", choices="new drafts edit publish update resume doctor check-key check-tor check-blossom test-blossom stats".split(),
                         help="Crear, listar, editar, publicar, actualizar, reanudar, diagnosticar o validar identidad")
     parser.add_argument("nombre", nargs="?", help="Nombre del borrador o slug de la publicación")
     parser.add_argument("--dry-run", action="store_true", help="Simulación local sin publicar")
@@ -41,8 +41,20 @@ def main():
     action = args.accion
     drafts = BASE / "drafts"
     drafts.mkdir(exist_ok=True)
+    if action == "stats":
+        if not WEB.is_dir():
+            raise ValueError("Primero clona publicaciones con ./configurar-git.sh")
+        print(stats.render(stats.calculate(WEB)))
+        return
     if action == "doctor":
         return doctor()
+    if action == "test-blossom":
+        return blossom.test_upload(args.dry_run)
+    if action == "check-blossom":
+        return blossom.check()
+    if action == "check-tor":
+        import asyncio
+        return asyncio.run(relays.check())
     if action == "check-key":
         identity()
         print("Identidad válida")

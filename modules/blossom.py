@@ -15,7 +15,7 @@ SERVERS = BASE / "blossom/servers.txt"
 TOR = "socks5h://" + PROXY
 
 
-def elegir_servidor():
+def listar_servidores():
     servidores = []
     for linea in SERVERS.read_text(encoding="utf-8").splitlines():
         servidor = linea.split("#", 1)[0].strip().lower()
@@ -27,7 +27,32 @@ def elegir_servidor():
             servidores.append(servidor)
     if not servidores:
         raise ValueError("La lista de servidores Blossom está vacía")
-    return random.choice(servidores)
+    return servidores
+
+
+def elegir_servidor():
+    return random.choice(listar_servidores())
+
+
+def check():
+    """Comprueba HTTPS sin enviar datos de autor ni subir imágenes."""
+    from .relays import verify_tor
+    verify_tor()
+    servidores = listar_servidores()
+    respuestas = 0
+    with requests.Session() as session:
+        session.trust_env = False
+        session.proxies = {"http": TOR, "https": TOR}
+        for host in servidores:
+            try:
+                r = session.head(f"https://{host}/upload", timeout=20, allow_redirects=False)
+                respuestas += 1
+                print(f"[HTTP {r.status_code}] {host}", flush=True)
+            except requests.RequestException as exc:
+                print(f"[{type(exc).__name__}] {host}", flush=True)
+    print(f"Respuestas HTTPS: {respuestas}/{len(servidores)}. Sin probar subidas.")
+    if not respuestas:
+        raise RuntimeError("Ningún servidor respondió por HTTPS.")
 
 
 def comprobar_https(url):
@@ -106,3 +131,29 @@ def upload(keys, imagen, servidor):
         if total != len(datos) or digest.hexdigest() != sha:
             raise RuntimeError("La imagen remota no coincide con la original")
     return url
+
+
+def test_upload(dry_run=False):
+    """Genera una portada neutra sin leer borradores ni publicar en relays."""
+    from . import banner, keys, relays
+    from .paths import save
+
+    image = BASE / "state/prueba-blossom.png"
+    data = banner.generate({"category": "nostr", "banner": "POSSE · Prueba de portada"})
+    save(image, data)
+    print("Portada local:", image)
+    print("SHA256:", hashlib.sha256(data).hexdigest())
+    if dry_run:
+        return
+    server = elegir_servidor()
+    print("Servidor:", server)
+    print("La imagen podrá ser pública y el servidor recibirá tu identidad Nostr.")
+    if input("Escribe SUBIR para autorizar una subida por Tor: ").strip() != "SUBIR":
+        print("Cancelado. Solo se generó la imagen local.")
+        return
+    relays.verify_tor()
+    if image.read_bytes() != data:
+        raise RuntimeError("La portada cambió. Vuelve a ejecutar la prueba.")
+    url = upload(keys.identity(), image, server)
+    print("[OK] Descarga verificada por tamaño y SHA256.")
+    print("URL:", url)

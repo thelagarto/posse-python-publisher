@@ -3,6 +3,7 @@ import subprocess
 import time
 import requests
 from .paths import GH, REMOTE, URL, WEB, BASE
+from .stats import update_readme
 
 
 def git(*args):
@@ -33,8 +34,9 @@ def prepare(resume=False):
 
 
 def push(a):
+    update_readme(WEB)
     s = a["slug"]
-    paths = [f"articles/{s}.md", f"images/{s}.png", f"metadata/{s}.json",
+    paths = ["README.md", f"articles/{s}.md", f"images/{s}.png", f"metadata/{s}.json",
              f"docs/articles/{s}/index.html", f"docs/images/{s}.png",
              "docs/index.html", "docs/css/style.css", "docs/rss.xml", "docs/.nojekyll"]
     git("add", "--", *paths)

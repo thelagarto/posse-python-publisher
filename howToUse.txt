@@ -1,0 +1,86 @@
+POSSE · Guía de comandos
+
+Ejecuta estos ejemplos desde la carpeta del programa.
+Sustituye NOMBRE por el identificador que muestra drafts, sin la ruta.
+Sustituye SLUG por el identificador permanente del artículo, sin la ruta ni .md.
+
+ESCRIBIR Y PUBLICAR
+
+./posse.py new
+    Abre la plantilla en Neovim. Guarda y sal con :wq para ver el texto,
+    el conteo de palabras y el menú. P publica, E vuelve a editar y tanto
+    G como S conservan el borrador. Puedes guardar aunque falten campos.
+
+./posse.py drafts
+    Lista los nombres de los borradores locales.
+
+./posse.py edit NOMBRE
+    Abre un borrador en Neovim.
+
+./posse.py publish NOMBRE
+    Muestra el borrador y pide confirmación. P inicia la publicación real
+    en Blossom, GitHub Pages y Nostr (artículo 30023 y anuncio 1).
+
+SIMULAR ANTES DE PUBLICAR
+
+./posse.py new --dry-run
+./posse.py edit NOMBRE --dry-run
+./posse.py publish NOMBRE --dry-run
+    Elige P para generar la vista previa local sin publicar. Revisa
+    state/preview/docs/articles/SLUG/index.html y state/preview/nostr/SLUG.json.
+    La simulación utiliza una identidad temporal. No compartas ese naddr.
+    El borrador se conserva. Para publicarlo, usa publish NOMBRE sin --dry-run.
+
+CORREGIR UN ARTÍCULO
+
+./posse.py edit SLUG
+    Abre una copia editable del artículo o retoma su borrador local.
+    Conserva el slug original. Con P actualizas la web y el evento 30023
+    sin repetir el anuncio Kind 1. Con G puedes dejar la corrección para después.
+
+./posse.py update SLUG
+    Revisa y confirma una corrección ya guardada como borrador con edit SLUG.
+    Añade --dry-run para simularla antes de enviarla.
+
+RECUPERAR UNA PUBLICACIÓN INTERRUMPIDA
+
+./posse.py resume SLUG
+    Continúa desde el estado guardado en esta instalación. Usa el slug de la
+    cabecera, incluso si el borrador tenía otro nombre. Reanuda el envío real
+    sin pedir otra confirmación. No lo uses si viste «Publicación completada».
+
+DIAGNÓSTICO Y PRUEBAS
+
+./posse.py doctor
+    Revisa herramientas, archivos y configuración local. No prueba la red.
+
+./posse.py check-key
+    Comprueba localmente que las tres claves de autor.key corresponden
+    a la misma identidad.
+
+./posse.py check-tor
+    Comprueba la salida por Tor y la conexión a los relays sin publicar.
+
+./posse.py check-blossom
+    Consulta los servidores por Tor sin subir imágenes. Una respuesta 401
+    confirma que el servidor respondió a la petición sin autorización.
+
+./posse.py test-blossom --dry-run
+    Genera solamente la portada local state/prueba-blossom.png.
+
+./posse.py test-blossom
+    Si escribes SUBIR, envía una imagen real a un servidor elegido al azar
+    y verifica la descarga por tamaño y SHA256. La imagen puede ser pública
+    y el servidor recibe tu identidad pública. No publica en los relays.
+
+./posse.py --help
+    Muestra los comandos y argumentos disponibles.
+
+ESTADÍSTICAS
+
+./posse.py stats
+    Calcula las estadísticas desde publicaciones/articles/ sin conectarse a
+    Internet. Usa la fecha del Markdown. Mantén la fecha original al corregir.
+    Varios artículos el mismo día suman un día de racha y cuentan por separado
+    para el objetivo anual de 365. La racha sigue activa si publicaste ayer.
+    El README de publicaciones se actualiza al publicar o corregir un artículo.

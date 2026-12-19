@@ -58,3 +58,19 @@ Las operaciones reales son públicas. Usa solo Markdown de confianza, pues se ad
 ```
 
 Utilizan directorios temporales, identidades efímeras y repositorios locales. No publican en Internet.
+
+## Diagnóstico de Tor
+
+Ejecuta `./posse.py check-tor` para consultar check.torproject.org mediante el proxy SOCKS5 configurado y probar los relays por ese proxy. No lee la clave ni publica eventos. Dos conexiones permiten continuar las pruebas, pero no garantizan la aceptación de publicaciones.
+
+Usa `./posse.py check-blossom` para comprobar Tor y consultar por HTTPS cada ruta /upload con HEAD. Una respuesta HTTP confirma conectividad, incluso si rechaza HEAD. Esta prueba no envía imágenes ni credenciales.
+
+Con `./posse.py test-blossom --dry-run` se genera una portada neutra local. Sin --dry-run, escribe SUBIR solo si aceptas que el servidor elegido reciba tu identidad pública y pueda conservar la imagen. Se comprueba Tor, se firma la autorización y se verifica la descarga por tamaño y SHA256. No se publica en relays ni en GitHub.
+
+La simulación de un artículo guarda los eventos en `state/preview/nostr/SLUG.json`. Usa claves efímeras y una URL ficticia. La referencia naddr cambiará al publicar con tu identidad. Las correcciones solo simulan el evento 30023.
+
+## Estadísticas
+
+Ejecuta `./posse.py stats` para consultar la copia local. POSSE incluye las estadísticas en el README de publicaciones en el mismo commit que cada artículo o corrección. Conserva el texto que escribas fuera de los marcadores de estadísticas. El README muestra la última actualización y la terminal recalcula las rachas al consultar.
+
+La meta es de 365 artículos por año natural. Se usa la fecha de la cabecera Markdown, sin fechas futuras. Conserva la fecha al corregir. La racha cuenta días consecutivos, puede cruzar el año y sigue activa hasta que termine el día posterior a la última publicación. La lectura se estima a 200 palabras por minuto.
