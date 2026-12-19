@@ -13,6 +13,14 @@ if [[ ${1:-} == --sistema ]]; then
     if command -v apt-get >/dev/null; then
         sudo apt-get update
         sudo apt-get install -y python3 python3-venv git neovim imagemagick curl
+        # python3 puede apuntar a una versión distinta de la predeterminada de APT.
+        paquete_venv=$(python3 -c 'import sys; print("python%d.%d-venv" % sys.version_info[:2])')
+        if apt-cache show "$paquete_venv" >/dev/null 2>&1; then
+            sudo apt-get install -y "$paquete_venv"
+        elif ! python3 -c 'import venv, ensurepip' 2>/dev/null; then
+            echo "Falta $paquete_venv y no está disponible en los repositorios APT configurados." >&2
+            exit 1
+        fi
     elif command -v dnf >/dev/null; then
         sudo dnf install -y python3 git neovim ImageMagick curl
     elif command -v pacman >/dev/null; then

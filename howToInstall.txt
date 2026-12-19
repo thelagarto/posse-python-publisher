@@ -1,0 +1,154 @@
+POSSE · Instalación en otro PC Linux
+
+Guía para recuperar las publicaciones de thelagarto. Los dos repositorios
+y GitHub Pages ya existen. Solo necesitas clonar el programa y configurar
+esta máquina. Para el uso diario consulta howToUse.txt.
+
+1. DESCARGAR EL PROGRAMA COMPLETO
+
+Necesitas Git. Si falta, en Debian o Ubuntu puedes instalarlo con
+
+    sudo apt update
+    sudo apt install git
+
+Elige una carpeta nueva. Aquí usamos ~/posse. Si ya existe, elige otro
+nombre o consulta el apartado de actualización al final.
+
+    cd ~
+    git clone https://github.com/thelagarto/posse-python-publisher.git posse
+    cd posse
+
+Ejecuta los demás comandos desde esta carpeta. install.sh necesita
+los módulos, las plantillas y los demás archivos del repositorio.
+
+2. INSTALAR LAS DEPENDENCIAS
+
+    ./install.sh --sistema
+
+Ejecuta el instalador como usuario normal. Pedirá sudo para instalar los
+paquetes con APT, DNF o Pacman. Si ya tienes Python 3.10 o posterior con
+venv, Git, Neovim, ImageMagick y curl, basta con ejecutar ./install.sh.
+
+Se crea el entorno .venv, se instalan las bibliotecas de Python y se
+intenta descargar el diccionario español. No hace falta activar .venv.
+La primera vez es normal que el diagnóstico marque GitHub e identidad
+como pendientes. Se configuran en los pasos siguientes.
+
+Si falla la creación de .venv o aparece un error de ensurepip, comprueba
+
+    python3 --version
+
+Con Python 3.14 en Debian o Ubuntu, si el paquete está disponible, ejecuta
+
+    sudo apt update
+    sudo apt install python3.14-venv
+    ./install.sh
+
+Para otra versión cambia 3.14 por la versión principal y secundaria
+que muestra python3. El instalador actualizado ya busca ese paquete
+automáticamente cuando usas --sistema con APT.
+
+3. CONFIGURAR GITHUB Y RECUPERAR LOS ARTÍCULOS
+
+    nvim config.local.toml
+
+Completa el archivo local con estos datos de la cuenta thelagarto
+
+[github]
+usuario = "thelagarto"
+correo = "316614377+thelagarto@users.noreply.github.com"
+nombre = "thelagarto"
+
+[tor]
+proxy = "127.0.0.1:9050"
+
+En Neovim pulsa Esc, escribe :wq y pulsa Intro. Después ejecuta
+
+    ./configurar-git.sh
+    ./posse.py doctor
+    ./posse.py stats
+
+El script configura el autor de los commits en ambos repositorios y clona
+publicaciones/ si falta. stats debe mostrar los artículos ya publicados.
+Los borradores privados del otro PC no se recuperan desde GitHub.
+
+Si sigue apareciendo [PENDIENTE] Configuración GitHub, comprueba los tres
+campos de [github] en config.local.toml. No se rellenan al publicar.
+El indicador [OK] solo comprueba que los campos están completos. No verifica
+el token ni el permiso de escritura.
+
+Los repositorios son públicos. Para clonarlos no necesitas el token.
+Cuando git push solicite credenciales, escribe thelagarto como usuario
+y pega el token vigente desde tu gestor de contraseñas en Password.
+No se verá al pegarlo. Si caducó, genera otro con permiso de escritura
+en Contents para el repositorio correspondiente. No lo guardes en el TOML.
+
+4. RECUPERAR LA IDENTIDAD NOSTR Y BLOSSOM
+
+El instalador crea keys/autor.key vacío si falta. En un equipo de confianza,
+abre el archivo sin historial, archivo de intercambio ni copias de respaldo.
+
+    nvim -n -i NONE -u NONE -c 'set nobackup nowritebackup noundofile' keys/autor.key
+
+Pulsa i y pega desde el gestor de contraseñas los tres valores reales
+en una única línea, separados por espacios y en este orden
+
+    npub hexpub nsec
+
+Guarda con Esc y :wq. Limpia el portapapeles y comprueba la identidad.
+
+    chmod 600 keys/autor.key
+    ./posse.py check-key
+
+Nunca subas autor.key a GitHub ni pegues la nsec en la terminal o en un chat.
+El archivo keys/autor.key.example debe permanecer vacío.
+
+5. COMPROBAR TOR Y BLOSSOM
+
+En Debian o Ubuntu con systemd, si todavía no tienes Tor, ejecuta
+
+    sudo apt install tor
+    sudo systemctl enable --now tor
+
+En Tails omite esos dos comandos. Usa el Tor del sistema. Si el proxy
+SOCKS5 tiene otra dirección o puerto, ajusta [tor] en config.local.toml.
+
+    ./posse.py check-tor
+    ./posse.py check-blossom
+
+Comprueba la salida por Tor y al menos dos conexiones a relays. Un HTTP 401
+en check-blossom indica que el servidor respondió a una petición sin firma.
+Estas pruebas no publican eventos ni suben imágenes.
+
+6. PROBAR SIN PUBLICAR
+
+    ./posse.py new --dry-run
+
+Completa la plantilla y escribe algo bajo un encabezado. Guarda con :wq
+y elige P. En esta simulación se genera una vista previa en state/preview/
+con una identidad temporal. No se publica en GitHub, Blossom ni Nostr.
+
+    ./posse.py drafts
+
+Para publicar de verdad, sustituye NOMBRE por el identificador del borrador
+y ejecuta ./posse.py publish NOMBRE. Revisa el texto antes de confirmar con P.
+
+TAILS EN UNA SESIÓN AMNÉSICA
+
+Si necesitas instalar paquetes con sudo, configura una contraseña de
+administración en la pantalla de bienvenida. Trabaja fuera del almacenamiento
+persistente. Al apagar se perderán los borradores, las claves locales y los
+envíos pendientes. Antes de cerrar comprueba que la publicación terminó.
+Lo enviado a los servicios externos puede seguir siendo público.
+
+ACTUALIZAR UNA INSTALACIÓN EXISTENTE
+
+Desde la carpeta del programa, si no tienes cambios locales pendientes
+
+    git pull --ff-only
+    ./install.sh
+    git -C publicaciones pull --ff-only
+    ./posse.py doctor
+    ./posse.py stats
+
+El instalador conserva config.local.toml y keys/autor.key si ya existen.

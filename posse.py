@@ -26,6 +26,9 @@ def doctor():
               "Blossom": blossom.elegir_servidor()}
     for k, v in checks.items():
         print("[OK]" if v else "[PENDIENTE]", k)
+    if not checks["Configuración GitHub"]:
+        print("Completa usuario, correo y nombre en [github] de config.local.toml.")
+        print("Después ejecuta ./configurar-git.sh y ./posse.py doctor.")
     print("Proxy SOCKS configurado (sin comprobar conexión):", PROXY)
 
 
