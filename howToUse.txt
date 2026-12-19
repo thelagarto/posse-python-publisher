@@ -84,3 +84,7 @@ ESTADÍSTICAS
     Varios artículos el mismo día suman un día de racha y cuentan por separado
     para el objetivo anual de 365. La racha sigue activa si publicaste ayer.
     El README de publicaciones se actualiza al publicar o corregir un artículo.
+
+CORRECTOR ESPAÑOL
+
+Consulta dictionaryHowTo.txt para los comandos de Neovim y la instalación.

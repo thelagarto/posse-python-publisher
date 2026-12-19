@@ -1,0 +1,75 @@
+POSSE · Corrector ortográfico español en Neovim
+
+1. COMANDOS
+
+Pulsa Esc para volver al modo normal. Los comandos que empiezan por dos
+puntos se confirman con Intro. Los demás se pulsan directamente.
+
+    :setlocal spell spelllang=es    Activar la revisión en español.
+    :setlocal spell? spelllang?     Consultar la configuración actual.
+    :setlocal nospell               Desactivar la revisión.
+    :setlocal spell                 Volver a activarla.
+
+    ]s     Ir al siguiente error.
+    [s     Ir al error anterior.
+    z=     Ver sugerencias para la palabra bajo el cursor.
+    1z=    Aplicar la primera sugerencia.
+    zg     Añadir la palabra al diccionario personal.
+    zug    Deshacer la incorporación de esa palabra.
+
+Ejemplo práctico. Escribe «refleccion», pulsa Esc, sitúa el cursor sobre
+la palabra y pulsa z=. Elige el número de «reflexión» y pulsa Intro.
+
+POSSE usa spell/tecnicismos.add para las palabras añadidas con zg.
+Ese archivo forma parte del repositorio. Revisa sus cambios antes de
+subirlos a GitHub y evita añadir nombres privados o datos de clientes.
+
+2. INSTALACIÓN EN POSSE
+
+Desde la carpeta del programa, para instalar o recuperar solo el diccionario,
+ejecuta en la terminal
+
+    ./install.sh --diccionario
+    ./posse.py doctor
+
+La instalación normal con ./install.sh o ./install.sh --sistema también
+incluye este paso. La opción --diccionario necesita curl y acceso a Internet.
+No reinstala Python ni modifica la identidad Nostr o la configuración Git.
+
+El instalador descarga los archivos que faltan en la carpeta spell/
+
+    es.utf-8.spl      Diccionario español necesario para el corrector.
+    es.utf-8.sug      Índice opcional que acelera las sugerencias.
+
+También compila tecnicismos.add si Neovim está disponible. Si editas
+ese archivo a mano, vuelve a ejecutar ./install.sh --diccionario.
+
+Para probarlo, abre un borrador nuevo con ./posse.py new --dry-run y
+ejecuta :setlocal spell? spelllang? dentro de Neovim. Debe mostrar spell
+y spelllang=es. POSSE lo activa automáticamente al abrir el editor.
+
+3. USO FUERA DE POSSE (OPCIONAL)
+
+Para usar los mismos archivos en Neovim sin abrir POSSE, copia el
+diccionario desde la carpeta del proyecto a tu directorio de usuario
+
+    destino="${XDG_CONFIG_HOME:-$HOME/.config}/nvim/spell"
+    mkdir -p "$destino"
+    cp spell/es.utf-8.spl "$destino/"
+    if [ -f spell/es.utf-8.sug ]; then cp spell/es.utf-8.sug "$destino/"; fi
+
+Para activar siempre el corrector, añade las líneas correspondientes
+al archivo de configuración que ya utilices. Elige solo una opción.
+
+    ~/.config/nvim/init.lua
+
+        vim.opt.spell = true
+        vim.opt.spelllang = "es"
+
+    ~/.config/nvim/init.vim
+
+        set spell
+        set spelllang=es
+
+Estos ajustes cambian la revisión ortográfica. El idioma de los menús
+y mensajes de Neovim se configura por separado.

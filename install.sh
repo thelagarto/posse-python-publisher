@@ -2,6 +2,42 @@
 set -eu
 cd "$(dirname "$(realpath "$0")")"
 umask 077
+descargar_spell() {
+    local archivo="spell/es.utf-8.$1" firma="$2" servidor temporal
+    if [[ -s $archivo ]] && [[ $(head -c "${#firma}" "$archivo") == "$firma" ]]; then
+        return 0
+    fi
+    temporal=$(mktemp "spell/.descarga.XXXXXX") || return 1
+    for servidor in https://ftp.nluug.nl/pub/vim/runtime/spell https://ftp.vim.org/pub/vim/runtime/spell; do
+        if curl -fsSL --proto '=https' --max-time 60 "$servidor/${archivo##*/}" -o "$temporal" &&
+           [[ $(head -c "${#firma}" "$temporal") == "$firma" ]]; then
+            mv "$temporal" "$archivo" || return 1
+            return 0
+        fi
+    done
+    rm -f "$temporal"
+    return 1
+}
+
+instalar_diccionario() {
+    mkdir -p spell || return 1
+    if ! descargar_spell spl VIMspell; then
+        echo "No se pudo instalar el diccionario español. Comprueba curl y la conexión." >&2
+        return 1
+    fi
+    echo "[OK] Diccionario español en spell/es.utf-8.spl"
+    descargar_spell sug VIMsug || echo "Aviso: no se pudo instalar el índice opcional de sugerencias." >&2
+    if [[ -s spell/tecnicismos.add ]] && command -v nvim >/dev/null; then
+        nvim --headless -u NONE -i NONE -n -c 'mkspell! spell/tecnicismos.add' -c 'qa!' ||
+            echo "No se pudo compilar el vocabulario técnico." >&2
+    fi
+}
+
+if [[ ${1:-} == --diccionario ]]; then
+    instalar_diccionario
+    exit 0
+fi
+
 mkdir -p keys drafts state log
 if [[ ! -e keys/autor.key && ! -L keys/autor.key ]]; then
     (set -C; : >keys/autor.key)
@@ -30,10 +66,5 @@ fi
 python3 -m venv .venv
 rm -f .venv/lib/python*/site-packages/local-testing.pth
 .venv/bin/python -m pip install -r requirements.txt
-for ext in spl sug; do
-    f=spell/es.utf-8.$ext
-    if [[ ! -s $f ]]; then
-        curl -fsSL --max-time 90 "https://ftp.nluug.nl/pub/vim/runtime/spell/es.utf-8.$ext" -o "$f.tmp" && mv "$f.tmp" "$f" || echo "No se pudo descargar $f"
-    fi
-done
+instalar_diccionario || echo "Puedes reintentar con ./install.sh --diccionario" >&2
 ./posse.py doctor

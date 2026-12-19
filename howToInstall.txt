@@ -34,6 +34,9 @@ intenta descargar el diccionario español. No hace falta activar .venv.
 La primera vez es normal que el diagnóstico marque GitHub e identidad
 como pendientes. Se configuran en los pasos siguientes.
 
+Para instalar solo el diccionario o reintentar la descarga, ejecuta
+./install.sh --diccionario. Consulta dictionaryHowTo.txt para los atajos.
+
 Si falla la creación de .venv o aparece un error de ensurepip, comprueba
 
     python3 --version
