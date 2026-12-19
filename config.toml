@@ -1,0 +1,15 @@
+[github]
+usuario = ""
+correo = ""
+nombre = ""
+[tor]
+proxy = "127.0.0.1:9050"
+[banner]
+escala_texto = 20  # Porcentaje del tamaño automático (1 a 100)
+[colores]
+hack = "#15803D"
+bitcoin = "#F7931A"
+nostr = "#7C3AED"
+privacidad = "#1D4ED8"
+linux = "#FFFFFF"
+think  = "#FEFAF8"

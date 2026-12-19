@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ a.title }}</title>
+<link rel="stylesheet" href="../../css/style.css"><link rel="canonical" href="{{ link }}">
+<meta property="og:type" content="article"><meta property="og:url" content="{{ link }}">
+<meta property="og:title" content="{{ a.title }}"><meta property="og:description" content="{{ a.summary }}">
+<meta property="og:image" content="{{ image }}"><meta name="twitter:card" content="summary_large_image">
+<meta name="revision" content="{{ revision }}">
+<main><nav><a href="../../">← Publicaciones</a> · <a href="../../rss.xml">RSS</a></nav>
+<article><p>{{ a.date }} · {{ a.category }}</p><h1>{{ a.title }}</h1>
+<img src="../../images/{{ a.slug }}.png" alt="{{ a.banner }}">
+{{ content|safe }}</article></main></html>

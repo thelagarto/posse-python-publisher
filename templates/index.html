@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publicaciones</title><link rel="stylesheet" href="css/style.css">
+<link rel="alternate" type="application/rss+xml" href="rss.xml">
+<main><nav><a href="rss.xml">RSS</a></nav><h1>Publicaciones</h1>
+{% for a in articles %}<article><p>{{ a.date }} · {{ a.category }}</p>
+<h2><a href="articles/{{ a.slug }}/">{{ a.title }}</a></h2><p>{{ a.summary }}</p></article>{% endfor %}</main></html>

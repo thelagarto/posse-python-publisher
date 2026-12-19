@@ -1,0 +1,4 @@
+nostr.download
+files.sovbit.host
+24242.io
+blossom.primal.net

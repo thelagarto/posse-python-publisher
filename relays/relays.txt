@@ -1,0 +1,6 @@
+wss://relay.damus.io
+wss://relay.primal.net
+wss://relay.ditto.pub
+wss://nostr-01.yakihonne.com
+wss://nostr.data.haus
+
