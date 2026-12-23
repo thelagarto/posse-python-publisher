@@ -42,12 +42,35 @@ CORREGIR UN ARTÍCULO
     Revisa y confirma una corrección ya guardada como borrador con edit SLUG.
     Añade --dry-run para simularla antes de enviarla.
 
-RECUPERAR UNA PUBLICACIÓN INTERRUMPIDA
+RECUPERAR UNA PUBLICACIÓN INTERRUMPIDA CON CTRL+C
 
 ./posse.py resume SLUG
-    Continúa desde el estado guardado en esta instalación. Usa el slug de la
-    cabecera, incluso si el borrador tenía otro nombre. Reanuda el envío real
-    sin pedir otra confirmación. No lo uses si viste «Publicación completada».
+
+    En el mismo PC y en la misma carpeta de POSSE desde donde iniciaste
+    el envío, comprueba qué quedó guardado. En Tails, hazlo antes de cerrar
+    la sesión. Si ya viste «Publicación completada», no repitas el envío.
+
+    ls -lh state/
+
+    Busca el archivo .json del artículo. Su nombre sin la extensión es
+    el SLUG, aunque el borrador original tuviera una fecha como nombre.
+    Por ejemplo, si aparece state/mi-articulo.json, ejecuta
+
+    ./posse.py resume mi-articulo
+
+    El comando resume SLUG continúa el envío REAL sin pedir confirmación.
+    Usa el texto guardado al iniciar la publicación y reutiliza los eventos
+    ya firmados. Si hay varios archivos .json, elige solo el que corresponda.
+
+    Si no hay un .json para tu artículo, los archivos .png no bastan para
+    reanudarlo. Comprueba los borradores y los últimos cambios en Git.
+
+    ./posse.py drafts
+    git -C publicaciones status
+    git -C publicaciones log -3 --oneline
+
+    Conserva los archivos. Antes de usar publish de nuevo, comprueba si el
+    artículo ya llegó a GitHub o Nostr para evitar duplicar el anuncio.
 
 DIAGNÓSTICO Y PRUEBAS
 
